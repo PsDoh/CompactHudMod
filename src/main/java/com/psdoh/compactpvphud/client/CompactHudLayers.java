@@ -16,29 +16,45 @@ public final class CompactHudLayers {
     private static final Identifier HUD_LAYER =
             Identifier.fromNamespaceAndPath(CompactPvPHUD.MOD_ID, "compact_hud");
 
-    private static final Identifier HOTBAR = Identifier.withDefaultNamespace("hud/hotbar");
-    private static final Identifier HOTBAR_SELECTION = Identifier.withDefaultNamespace("hud/hotbar_selection");
+    private static final Identifier HOTBAR_TEXTURE =
+            Identifier.fromNamespaceAndPath(
+                    CompactPvPHUD.MOD_ID,
+                    "textures/gui/hotbar_3slot.png"
+            );
 
-    private static final Identifier HEART_FULL = Identifier.withDefaultNamespace("hud/heart/full");
-    private static final Identifier HEART_EMPTY = Identifier.withDefaultNamespace("hud/heart/container");
+    private static final Identifier HOTBAR_SELECTION =
+            Identifier.withDefaultNamespace("hud/hotbar_selection");
 
-    private static final Identifier FOOD_FULL = Identifier.withDefaultNamespace("hud/food_full");
-    private static final Identifier FOOD_EMPTY = Identifier.withDefaultNamespace("hud/food_empty");
+    private static final Identifier HEART_FULL =
+            Identifier.withDefaultNamespace("hud/heart/full");
+    private static final Identifier HEART_EMPTY =
+            Identifier.withDefaultNamespace("hud/heart/container");
 
-    private static final Identifier ARMOR_FULL = Identifier.withDefaultNamespace("hud/armor_full");
-    private static final Identifier ARMOR_EMPTY = Identifier.withDefaultNamespace("hud/armor_empty");
+    private static final Identifier FOOD_FULL =
+            Identifier.withDefaultNamespace("hud/food_full");
+    private static final Identifier FOOD_EMPTY =
+            Identifier.withDefaultNamespace("hud/food_empty");
+
+    private static final Identifier XP_BACKGROUND =
+            Identifier.withDefaultNamespace("hud/experience_bar_background");
+    private static final Identifier XP_PROGRESS =
+            Identifier.withDefaultNamespace("hud/experience_bar_progress");
 
     private static final int SLOT_SIZE = 20;
     private static final int SLOT_GAP = 2;
-    private static final int BAR_WIDTH = SLOT_SIZE * 3 + SLOT_GAP * 2;
+    private static final int SLOT_ROW_WIDTH = 64;
+
+    private static final int BAR_WIDTH = 70;
+    private static final int BAR_HEIGHT = 22;
 
     private CompactHudLayers() {}
 
     public static void registerLayers(RegisterGuiLayersEvent event) {
-        event.replaceLayer(VanillaGuiLayers.HOTBAR, (graphics, delta) -> {});
-        event.replaceLayer(VanillaGuiLayers.PLAYER_HEALTH, (graphics, delta) -> {});
-        event.replaceLayer(VanillaGuiLayers.FOOD_LEVEL, (graphics, delta) -> {});
-        event.replaceLayer(VanillaGuiLayers.ARMOR_LEVEL, (graphics, delta) -> {});
+        event.replaceLayer(VanillaGuiLayers.HOTBAR, (g, d) -> {});
+        event.replaceLayer(VanillaGuiLayers.PLAYER_HEALTH, (g, d) -> {});
+        event.replaceLayer(VanillaGuiLayers.FOOD_LEVEL, (g, d) -> {});
+        event.replaceLayer(VanillaGuiLayers.ARMOR_LEVEL, (g, d) -> {});
+        event.replaceLayer(VanillaGuiLayers.EXPERIENCE_BAR, (g, d) -> {});
 
         event.registerAbove(
                 VanillaGuiLayers.FOOD_LEVEL,
@@ -56,30 +72,33 @@ public final class CompactHudLayers {
 
         if (player == null) return;
 
-        int width = graphics.guiWidth();
-        int height = graphics.guiHeight();
-        int center = width / 2;
+        int center = graphics.guiWidth() / 2;
+        int top = graphics.guiHeight() - 27;
+        int barLeft = center - BAR_WIDTH / 2;
 
-        int left = center - BAR_WIDTH / 2;
-        int top = height - 27;
-
-        // Compact three-slot hotbar
-        graphics.blitSprite(
+        // Custom hotbar texture: original 70x22 size.
+        graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
-                HOTBAR,
-                center - 35,
+                HOTBAR_TEXTURE,
+                barLeft,
                 top - 1,
-                70,
-                22
+                0.0F,
+                0.0F,
+                BAR_WIDTH,
+                BAR_HEIGHT,
+                BAR_WIDTH,
+                BAR_HEIGHT
         );
 
+        // Three functional inventory slots.
         int selected = player.getInventory().getSelectedSlot();
+        int slotLeft = center - SLOT_ROW_WIDTH / 2;
 
-        for (int visualSlot = 0; visualSlot < 3; visualSlot++) {
-            int inventorySlot = Math.floorMod(selected + visualSlot - 1, 9);
-            int x = left + visualSlot * (SLOT_SIZE + SLOT_GAP);
+        for (int i = 0; i < 3; i++) {
+            int inventorySlot = Math.floorMod(selected + i - 1, 9);
+            int x = slotLeft + i * (SLOT_SIZE + SLOT_GAP);
 
-            if (visualSlot == 1) {
+            if (i == 1) {
                 graphics.blitSprite(
                         RenderPipelines.GUI_TEXTURED,
                         HOTBAR_SELECTION,
@@ -98,60 +117,78 @@ public final class CompactHudLayers {
             }
         }
 
-        int statY = top - 31;
+        // Health and hunger. Armor is hidden.
+        int statsY = top - 15;
+        int healthX = center - 32;
+        int foodX = center + 3;
 
-        // Armor
-        int armor = player.getArmorValue();
-        int armorX = center - 13;
-
-        for (int i = 0; i < 3; i++) {
-            int threshold = (i + 1) * 20 / 3;
-            Identifier sprite = armor >= threshold ? ARMOR_FULL : ARMOR_EMPTY;
-
-            graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
-                    sprite,
-                    armorX + i * 9,
-                    statY,
-                    9,
-                    9
-            );
-        }
-
-        // Health
         double maxHealth = Math.max(1.0, player.getMaxHealth());
         double health = Math.max(0.0, player.getHealth());
-        int heartX = center - 34;
 
         for (int i = 0; i < 3; i++) {
             double threshold = maxHealth * (i + 1) / 3.0;
-            Identifier sprite = health >= threshold ? HEART_FULL : HEART_EMPTY;
+            Identifier sprite =
+                    health >= threshold ? HEART_FULL : HEART_EMPTY;
 
             graphics.blitSprite(
                     RenderPipelines.GUI_TEXTURED,
                     sprite,
-                    heartX + i * 10,
-                    statY,
+                    healthX + i * 10,
+                    statsY,
                     9,
                     9
             );
         }
 
-        // Hunger
         int food = player.getFoodData().getFoodLevel();
-        int foodX = center + 7;
 
         for (int i = 0; i < 3; i++) {
             int threshold = (i + 1) * 20 / 3;
-            Identifier sprite = food >= threshold ? FOOD_FULL : FOOD_EMPTY;
+            Identifier sprite =
+                    food >= threshold ? FOOD_FULL : FOOD_EMPTY;
 
             graphics.blitSprite(
                     RenderPipelines.GUI_TEXTURED,
                     sprite,
                     foodX + i * 10,
-                    statY,
+                    statsY,
                     9,
                     9
+            );
+        }
+
+        // Compact XP bar, same width as the hotbar.
+        int xpY = top - 4;
+
+        graphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED,
+                XP_BACKGROUND,
+                barLeft,
+                xpY,
+                BAR_WIDTH,
+                3
+        );
+
+        int progressWidth = Math.max(
+                0,
+                Math.min(
+                        BAR_WIDTH,
+                        Math.round(player.experienceProgress * BAR_WIDTH)
+                )
+        );
+
+        if (progressWidth > 0) {
+            graphics.blitSprite(
+                    RenderPipelines.GUI_TEXTURED,
+                    XP_PROGRESS,
+                    182,
+                    5,
+                    0,
+                    0,
+                    barLeft,
+                    xpY,
+                    progressWidth,
+                    3
             );
         }
     }
