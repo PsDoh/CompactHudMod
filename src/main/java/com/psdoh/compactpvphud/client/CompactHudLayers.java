@@ -142,7 +142,7 @@ public final class CompactHudLayers {
 
         // Health and hunger.
         // Lowered slightly with wider horizontal spacing.
-        int statsY = top - 14;
+        int statsY = top - 16;
 
         int healthX = center - 36;
         int foodX = center + 7;
@@ -196,7 +196,7 @@ public final class CompactHudLayers {
         }
 
         // Compact XP bar.
-        int xpY = top - 5;
+        int xpY = top - 7;
 
         graphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
