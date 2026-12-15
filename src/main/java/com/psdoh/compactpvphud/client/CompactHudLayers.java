@@ -196,7 +196,7 @@ public final class CompactHudLayers {
         }
 
         // Compact XP bar.
-        int xpY = top - 7;
+        int xpY = top - 6;
 
         graphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
