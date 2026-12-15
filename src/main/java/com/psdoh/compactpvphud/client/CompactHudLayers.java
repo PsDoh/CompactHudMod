@@ -47,6 +47,9 @@ public final class CompactHudLayers {
     private static final int BAR_WIDTH = 70;
     private static final int BAR_HEIGHT = 22;
 
+    private static final int XP_HEIGHT = 3;
+    private static final int STAT_SIZE = 9;
+
     private CompactHudLayers() {}
 
     public static void registerLayers(RegisterGuiLayersEvent event) {
@@ -75,7 +78,7 @@ public final class CompactHudLayers {
         int top = graphics.guiHeight() - 27;
         int barLeft = center - BAR_WIDTH / 2;
 
-        // Custom hotbar texture: original 70x22 size.
+        // Custom 3-slot hotbar.
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 HOTBAR_TEXTURE,
@@ -116,8 +119,8 @@ public final class CompactHudLayers {
             }
         }
 
-        // Health and hunger. Armor is hidden.
-        int statsY = top - 15;
+        // Health and hunger.
+        int statsY = top - 24;
         int healthX = center - 32;
         int foodX = center + 3;
 
@@ -134,8 +137,8 @@ public final class CompactHudLayers {
                     sprite,
                     healthX + i * 10,
                     statsY,
-                    9,
-                    9
+                    STAT_SIZE,
+                    STAT_SIZE
             );
         }
 
@@ -151,13 +154,13 @@ public final class CompactHudLayers {
                     sprite,
                     foodX + i * 10,
                     statsY,
-                    9,
-                    9
+                    STAT_SIZE,
+                    STAT_SIZE
             );
         }
 
-        // Compact XP bar, same width as the hotbar.
-        int xpY = top - 4;
+        // Compact XP bar directly above the hotbar.
+        int xpY = top - 5;
 
         graphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
@@ -165,7 +168,7 @@ public final class CompactHudLayers {
                 barLeft,
                 xpY,
                 BAR_WIDTH,
-                3
+                XP_HEIGHT
         );
 
         int progressWidth = Math.max(
@@ -187,7 +190,7 @@ public final class CompactHudLayers {
                     barLeft,
                     xpY,
                     progressWidth,
-                    3
+                    XP_HEIGHT
             );
         }
     }
