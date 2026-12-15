@@ -13,8 +13,11 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import com.psdoh.compactpvphud.CompactPvPHUD;
 
 public final class CompactHudLayers {
+
     private static final Identifier HUD_LAYER =
-            Identifier.fromNamespaceAndPath(CompactPvPHUD.MOD_ID, "compact_hud");
+            Identifier.fromNamespaceAndPath(
+                    CompactPvPHUD.MOD_ID, "compact_hud"
+            );
 
     private static final Identifier HOTBAR_TEXTURE =
             Identifier.fromNamespaceAndPath(
@@ -53,10 +56,22 @@ public final class CompactHudLayers {
     private CompactHudLayers() {}
 
     public static void registerLayers(RegisterGuiLayersEvent event) {
+
         event.replaceLayer(VanillaGuiLayers.HOTBAR, (g, d) -> {});
         event.replaceLayer(VanillaGuiLayers.PLAYER_HEALTH, (g, d) -> {});
         event.replaceLayer(VanillaGuiLayers.FOOD_LEVEL, (g, d) -> {});
         event.replaceLayer(VanillaGuiLayers.ARMOR_LEVEL, (g, d) -> {});
+
+        // Hide vanilla XP bar and its background.
+        event.replaceLayer(
+                VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND,
+                (g, d) -> {}
+        );
+
+        event.replaceLayer(
+                VanillaGuiLayers.CONTEXTUAL_INFO_BAR,
+                (g, d) -> {}
+        );
 
         event.registerAbove(
                 VanillaGuiLayers.FOOD_LEVEL,
@@ -78,7 +93,7 @@ public final class CompactHudLayers {
         int top = graphics.guiHeight() - 27;
         int barLeft = center - BAR_WIDTH / 2;
 
-        // Custom 3-slot hotbar.
+        // Custom hotbar.
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 HOTBAR_TEXTURE,
@@ -97,7 +112,10 @@ public final class CompactHudLayers {
         int slotLeft = center - SLOT_ROW_WIDTH / 2;
 
         for (int i = 0; i < 3; i++) {
-            int inventorySlot = Math.floorMod(selected + i - 1, 9);
+
+            int inventorySlot =
+                    Math.floorMod(selected + i - 1, 9);
+
             int x = slotLeft + i * (SLOT_SIZE + SLOT_GAP);
 
             if (i == 1) {
@@ -111,26 +129,39 @@ public final class CompactHudLayers {
                 );
             }
 
-            ItemStack stack = player.getInventory().getItem(inventorySlot);
+            ItemStack stack =
+                    player.getInventory().getItem(inventorySlot);
 
             if (!stack.isEmpty()) {
                 graphics.item(stack, x + 2, top + 2);
-                graphics.itemDecorations(minecraft.font, stack, x + 2, top + 2);
+                graphics.itemDecorations(
+                        minecraft.font, stack, x + 2, top + 2
+                );
             }
         }
 
         // Health and hunger.
-        int statsY = top - 24;
-        int healthX = center - 32;
-        int foodX = center + 3;
+        // Lowered slightly with wider horizontal spacing.
+        int statsY = top - 17;
 
-        double maxHealth = Math.max(1.0, player.getMaxHealth());
-        double health = Math.max(0.0, player.getHealth());
+        int healthX = center - 36;
+        int foodX = center + 7;
+
+        double maxHealth =
+                Math.max(1.0, player.getMaxHealth());
+
+        double health =
+                Math.max(0.0, player.getHealth());
 
         for (int i = 0; i < 3; i++) {
-            double threshold = maxHealth * (i + 1) / 3.0;
+
+            double threshold =
+                    maxHealth * (i + 1) / 3.0;
+
             Identifier sprite =
-                    health >= threshold ? HEART_FULL : HEART_EMPTY;
+                    health >= threshold
+                            ? HEART_FULL
+                            : HEART_EMPTY;
 
             graphics.blitSprite(
                     RenderPipelines.GUI_TEXTURED,
@@ -145,9 +176,14 @@ public final class CompactHudLayers {
         int food = player.getFoodData().getFoodLevel();
 
         for (int i = 0; i < 3; i++) {
-            int threshold = (i + 1) * 20 / 3;
+
+            int threshold =
+                    (i + 1) * 20 / 3;
+
             Identifier sprite =
-                    food >= threshold ? FOOD_FULL : FOOD_EMPTY;
+                    food >= threshold
+                            ? FOOD_FULL
+                            : FOOD_EMPTY;
 
             graphics.blitSprite(
                     RenderPipelines.GUI_TEXTURED,
@@ -159,7 +195,7 @@ public final class CompactHudLayers {
             );
         }
 
-        // Compact XP bar directly above the hotbar.
+        // Compact XP bar.
         int xpY = top - 5;
 
         graphics.blitSprite(
@@ -175,7 +211,9 @@ public final class CompactHudLayers {
                 0,
                 Math.min(
                         BAR_WIDTH,
-                        Math.round(player.experienceProgress * BAR_WIDTH)
+                        Math.round(
+                                player.experienceProgress * BAR_WIDTH
+                        )
                 )
         );
 
