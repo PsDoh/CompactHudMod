@@ -142,7 +142,7 @@ public final class CompactHudLayers {
 
         // Health and hunger.
         // Lowered slightly with wider horizontal spacing.
-        int statsY = top - 17;
+        int statsY = top - 14;
 
         int healthX = center - 36;
         int foodX = center + 7;
