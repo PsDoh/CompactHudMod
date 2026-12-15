@@ -54,7 +54,6 @@ public final class CompactHudLayers {
         event.replaceLayer(VanillaGuiLayers.PLAYER_HEALTH, (g, d) -> {});
         event.replaceLayer(VanillaGuiLayers.FOOD_LEVEL, (g, d) -> {});
         event.replaceLayer(VanillaGuiLayers.ARMOR_LEVEL, (g, d) -> {});
-        event.replaceLayer(VanillaGuiLayers.EXPERIENCE_BAR, (g, d) -> {});
 
         event.registerAbove(
                 VanillaGuiLayers.FOOD_LEVEL,
